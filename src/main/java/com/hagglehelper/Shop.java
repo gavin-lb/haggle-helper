@@ -410,7 +410,16 @@ public class Shop
 			return null;
 		}
 
-		final int amount = Integer.parseInt(menuOption.replaceAll("\\D", ""));
+		int amount = Integer.parseInt(menuOption.replaceAll("\\D", ""));
+		if (item.mode == InterfaceMode.SHOP)
+		{
+			amount = Math.min(amount, getStock(item.id));
+		}
+		else
+		{
+			amount = Math.min(amount, inventoryMap.getOrDefault(item.id, 0));
+		}
+
 		int profit = item.mode == InterfaceMode.INVENTORY
 			? getProfitSellTo(amount, item)
 			: getProfitBuyFrom(amount, item);
