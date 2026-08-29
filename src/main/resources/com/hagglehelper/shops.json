@@ -2356,7 +2356,7 @@
   },
   "Drogo's Mining Emporium." : {
     "buysAt" : 70,
-    "changePer" : 3.0,
+    "changePer" : 2.0,
     "defaultStocks" : {
       "1265" : 4,
       "2347" : 4,
