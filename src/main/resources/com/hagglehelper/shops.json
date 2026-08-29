@@ -7025,15 +7025,6 @@
     "isGeneral" : true,
     "sellsAt" : 250
   },
-  "Trader Stan's Trading PostDemonic Pacts League" : {
-    "buysAt" : 15,
-    "changePer" : 2.0,
-    "defaultStocks" : {
-      "10156" : 5
-    },
-    "isGeneral" : true,
-    "sellsAt" : 250
-  },
   "Trader Sven's Black-market Goods." : {
     "buysAt" : 40,
     "changePer" : 3.0,
