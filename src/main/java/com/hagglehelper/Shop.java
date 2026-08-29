@@ -12,6 +12,7 @@ import javax.inject.Inject;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Item;
+import net.runelite.api.gameval.ItemID;
 
 @Slf4j
 @ToString
@@ -414,6 +415,24 @@ public class Shop
 		if (item.mode == InterfaceMode.SHOP)
 		{
 			amount = Math.min(amount, getStock(item.id));
+			int playerCoins = inventoryMap.getOrDefault(ItemID.COINS, 0);
+			int cost = getRevenueBuyFrom(amount, item.id, item.value);
+			if (cost > playerCoins)
+			{
+
+				for (int i = 0; i < amount; i++)
+				{
+					cost = getRevenueBuyFrom(i + 1, item.id, item.value);
+					if (cost > playerCoins)
+					{
+						log.debug(
+							"Not enough coins to buy, limiting purchase to: i={} amount={} cost={} playerCoins={} item={}",
+							i, amount, cost, playerCoins, item);
+						amount = i;
+						break;
+					}
+				}
+			}
 		}
 		else
 		{
