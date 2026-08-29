@@ -846,7 +846,7 @@
     "isGeneral" : false,
     "sellsAt" : 100
   },
-  "Bardur(Ring of charos)" : {
+  "Bardur(Ring of Charos)" : {
     "buysAt" : 100,
     "changePer" : 0.0,
     "defaultStocks" : {
