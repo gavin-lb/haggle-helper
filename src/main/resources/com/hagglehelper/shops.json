@@ -6566,6 +6566,28 @@
     "isGeneral" : true,
     "sellsAt" : 130
   },
+  "Supplies's Supplies" : {
+    "buysAt" : 40,
+    "changePer" : 3.0,
+    "defaultStocks" : {
+      "1733" : 5,
+      "1734" : 20,
+      "1735" : 2,
+      "1755" : 2,
+      "1925" : 3,
+      "1931" : 5,
+      "1935" : 2,
+      "20742" : 5,
+      "22660" : 15,
+      "2347" : 5,
+      "34017" : 0,
+      "590" : 2,
+      "954" : 5,
+      "9735" : 0
+    },
+    "isGeneral" : true,
+    "sellsAt" : 130
+  },
   "Tal Teklan General Store" : {
     "buysAt" : 40,
     "changePer" : 3.0,
@@ -7465,6 +7487,16 @@
     },
     "isGeneral" : true,
     "sellsAt" : 120
+  },
+  "Where Wyrmscraig's Wear Wares Were" : {
+    "buysAt" : 30,
+    "changePer" : 3.0,
+    "defaultStocks" : {
+      "33878" : 5,
+      "33881" : 5
+    },
+    "isGeneral" : false,
+    "sellsAt" : 100
   },
   "White Knight Armoury(Adept)" : {
     "buysAt" : 100,
