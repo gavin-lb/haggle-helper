@@ -245,6 +245,8 @@ public class HaggleHelperPlugin extends Plugin
 		}
 	);
 
+	private Map<Integer, Integer> transactionStock;
+
 	public Map<Integer, Integer> inventoryMap = null;
 
 	public static String getVersion()
@@ -370,14 +372,14 @@ public class HaggleHelperPlugin extends Plugin
 				ItemID.COINS) && shop != null)
 			{
 				log.debug("New shop trade delta={}", deltaMap.toString());
-				int coins = deltaMap.remove(ItemID.COINS);
+				int coinsDelta = deltaMap.remove(ItemID.COINS);
 
 				int revenue = deltaMap.entrySet().stream()
 					.mapToInt(entry ->
 					{
 						int itemId = entry.getKey();
 						int delta = entry.getValue();
-						int stock = shop.currentStocks.getOrDefault(itemId, 0) + delta;
+						int stock = transactionStock.getOrDefault(itemId, 0) + delta;
 						int itemValue = itemManager.getItemComposition(itemId).getPrice();
 
 						return delta < 0
@@ -386,26 +388,26 @@ public class HaggleHelperPlugin extends Plugin
 					})
 					.sum();
 
-				log.debug("expected revenue={}, observed revenue={}", revenue, coins);
-				if (revenue != coins)
+				log.debug("expected revenue={}, observed revenue={}", revenue, coinsDelta);
+				if (revenue != coinsDelta)
 				{
 					int differenceSum = deltaMap.entrySet().stream()
 						.mapToInt(entry -> (int) (itemManager.getItemComposition(entry.getKey())
 							.getPrice() * entry.getValue() * shop.changePer / 100.0))
 						.sum();
 
-					if (differenceSum == revenue - coins)
+					if (differenceSum == revenue - coinsDelta)
 					{
 						log.debug(
 							"Stock refresh during trade check, delta={}, revenue={} coins={} differenceSum={}",
-							deltaMap, revenue, coins, differenceSum);
+							deltaMap, revenue, coinsDelta, differenceSum);
 					}
 					else
 					{
-						errorPopups.tradeMismatch(deltaMap, revenue, coins);
+						errorPopups.tradeMismatch(deltaMap, revenue, coinsDelta);
 						log.error(
 							"Trade mismatch! delta={}, expected revenue={}, observed revenue={}",
-							deltaMap, revenue, coins
+							deltaMap, revenue, coinsDelta
 						);
 					}
 				}
@@ -581,6 +583,8 @@ public class HaggleHelperPlugin extends Plugin
 		{
 			return;
 		}
+
+		transactionStock.put(item.id, shop.currentStocks.getOrDefault(item.id, 0));
 
 		if (item.mode != config.interfaceMode() && config.interfaceMode() != InterfaceMode.BOTH)
 		{
