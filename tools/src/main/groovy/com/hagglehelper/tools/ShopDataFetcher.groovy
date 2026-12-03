@@ -1,15 +1,16 @@
 package com.hagglehelper.tools
 
-import groovy.transform.CompileStatic
+import com.fasterxml.jackson.core.type.TypeReference
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.core.type.TypeReference
 
+import groovy.transform.CompileStatic
+
+import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
 import java.util.regex.Matcher
-import java.nio.file.Path
-import java.nio.file.Files
-import java.nio.charset.StandardCharsets
 
 /**
  * Fetches shop and item stock data from the Old School RuneScape Wiki bucket API
@@ -49,6 +50,10 @@ class ShopDataFetcher {
             'Bounty Hunter Shop': [
                     'Bounty Hunter Shop (Deadman Mode)',
                     'Bounty Hunter Shop (historical)'
+            ] as Set<String>,
+            'Mysterious Stranger': [
+                    'Death (shop)',
+                    'Mysterious Stranger (shop)'
             ] as Set<String>
     ]
 
