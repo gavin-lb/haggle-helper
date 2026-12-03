@@ -31,6 +31,25 @@
       }
     },
     {
+      "label": "Build Shadow JAR (without tools)",
+      "detail": "Builds a Shadow JAR without regenerating shops.json",
+      "type": "shell",
+      "command": "./gradlew shadowJar -x :tools:run",
+      "hide": true
+    },
+    {
+      "label": "Build & Run Shadow JAR (Windows JVM, without tools)",
+      "detail": "Builds a Shadow JAR without regenerating shops.json and runs it in the Windows JVM",
+      "type": "shell",
+      "dependsOn": "Build Shadow JAR (without tools)",
+      "dependsOrder": "sequence",
+      "command": "java.exe -ea -jar \"$(find ./build/libs -name '*-all.jar' | sort -V | tail -n1)\" --developer-mode --debug",
+      "group": "build",
+      "presentation": {
+        "close": true
+      }
+    },
+    {
       "label": "Patch Version",
       "detail": "Increments the patch version and commits it, eg. x.y.z -> x.y.(z+1)",
       "type": "shell",
