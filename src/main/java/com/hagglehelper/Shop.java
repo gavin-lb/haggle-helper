@@ -19,12 +19,12 @@ import net.runelite.api.gameval.ItemID;
 public class Shop
 {
 	private static final int SELL_TO_FLOOR = 10;
-	private static final Map<Integer, Integer> FIXED_BUY_FROM_PRICE = ImmutableMap
-		.<Integer, Integer>builder()
-		.put(981, 21000)
-		.put(21354, 1)
-		.put(11705, 75)
-		.put(11706, 75)
+	private static final Map<Integer, Long> FIXED_BUY_FROM_PRICE = ImmutableMap
+		.<Integer, Long>builder()
+		.put(981, 21000L)
+		.put(21354, 1L)
+		.put(11705, 75L)
+		.put(11706, 75L)
 		.build();
 
 	@ToString.Exclude
@@ -73,11 +73,11 @@ public class Shop
 	subtract it to give 182 - 36 = 146 gp, essentially resulting in the final price having
 	been erroneously rounded up. 
 	*/
-	private int applyLumbridgeEliteDiscount(int price)
+	private long applyLumbridgeEliteDiscount(long price)
 	{
 		if (lumbridgeElite && name.contains("Culinaromancer"))
 		{
-			price -= price * 20 / 100;
+			price -= price / 5;
 		}
 		return price;
 	}
@@ -157,46 +157,48 @@ public class Shop
 		return getStockDelta(item.id);
 	}
 
-	private int getItemPrice(int itemId, int itemValue, int multiplier)
+	private long getItemPrice(int itemId, long itemValue, int multiplier)
 	{
 		int delta = getStockDelta(itemId);
-		return (int) Math.floor(itemValue * (multiplier + delta * changePer) / 100);
+		return (long) Math.floor(itemValue * (multiplier + delta * (double) changePer) / 100.0);
 	}
 
-	public int getItemPrice(HighlightedItem item)
+	public long getItemPrice(HighlightedItem item)
 	{
 		return item.mode == InterfaceMode.INVENTORY
 			? getItemPriceSellTo(item.id, item.value)
 			: getItemPriceBuyFrom(item.id, item.value);
 	}
 
-	public int getItemPriceSellTo(HighlightedItem item)
+	public long getItemPriceSellTo(HighlightedItem item)
 	{
 		return getItemPriceSellTo(item.id, item.value);
 	}
 
-	public int getItemPriceSellTo(int itemId, int itemValue)
+	public long getItemPriceSellTo(int itemId, long itemValue)
 	{
-		return Math.max(getItemPrice(itemId, itemValue, buysAt), SELL_TO_FLOOR * itemValue / 100);
+		return Math.max(getItemPrice(itemId, itemValue, buysAt),
+			(long) SELL_TO_FLOOR * itemValue / 100);
 	}
 
-	public int getItemPriceBuyFrom(HighlightedItem item)
+	public long getItemPriceBuyFrom(HighlightedItem item)
 	{
 		return getItemPriceBuyFrom(item.id, item.value);
 	}
 
-	public int getItemPriceBuyFrom(int itemId, int itemValue)
+	public long getItemPriceBuyFrom(int itemId, long itemValue)
 	{
 		if (FIXED_BUY_FROM_PRICE.containsKey(itemId))
 		{
 			return FIXED_BUY_FROM_PRICE.get(itemId);
 		}
 		return Math.max(1, applyLumbridgeEliteDiscount(
-			Math.max(getItemPrice(itemId, itemValue, sellsAt), (sellsAt - 100) * itemValue / 100)
+			Math.max(getItemPrice(itemId, itemValue, sellsAt),
+				(long) Math.floor((sellsAt - 100) * itemValue / 100.0))
 		));
 	}
 
-	public int getNumProfitableSellTo(int itemId, int cost, int itemValue)
+	public int getNumProfitableSellTo(int itemId, long cost, long itemValue)
 	{
 		if (changePer == 0)
 		{
@@ -205,8 +207,8 @@ public class Shop
 				: 0;
 		}
 
-		float percent = 100f * (cost + config.profitThreshold()) / itemValue;
-		float num = (buysAt - percent) / changePer;
+		double percent = 100.0 * (cost + config.profitThreshold()) / itemValue;
+		double num = (buysAt - percent) / changePer;
 		return Math.max(0, (int) Math.ceil(num) + getStockDelta(itemId));
 	}
 
@@ -215,7 +217,7 @@ public class Shop
 		return getNumProfitableSellTo(item.id, item.cost, item.value);
 	}
 
-	public int getNumProfitableBuyFrom(int itemId, int cost, int itemValue)
+	public int getNumProfitableBuyFrom(int itemId, long cost, long itemValue)
 	{
 		if (FIXED_BUY_FROM_PRICE.containsKey(itemId))
 		{
@@ -233,8 +235,8 @@ public class Shop
 			? 20
 			: 0;
 
-		float percent = 100f * (cost - config.profitThreshold()) / itemValue;
-		float num = (percent - sellsAt + lumbModifier) / changePer;
+		double percent = 100.0 * (cost - config.profitThreshold()) / itemValue;
+		double num = (percent - sellsAt + lumbModifier) / changePer;
 		int adjustedNum = Math.max(0, (int) Math.ceil(num) - getStockDelta(itemId));
 		return Math.min(getStock(itemId), adjustedNum);
 	}
@@ -244,102 +246,102 @@ public class Shop
 		return getNumProfitableBuyFrom(item.id, item.cost, item.value);
 	}
 
-	public int getTotalProfitSellTo(int itemId, int cost, int itemValue)
+	public long getTotalProfitSellTo(int itemId, long cost, long itemValue)
 	{
 		int num = getNumProfitableSellTo(itemId, cost, itemValue);
 		return getProfitSellTo(num, itemId, cost, itemValue);
 	}
 
-	public int getTotalProfitSellTo(HighlightedItem item)
+	public long getTotalProfitSellTo(HighlightedItem item)
 	{
 		return getTotalProfitSellTo(item.id, item.cost, item.value);
 	}
 
-	public int getTotalProfitBuyFrom(int itemId, int cost, int itemValue)
+	public long getTotalProfitBuyFrom(int itemId, long cost, long itemValue)
 	{
 		int num = getNumProfitableBuyFrom(itemId, cost, itemValue);
 		return getProfitBuyFrom(num, itemId, cost, itemValue);
 	}
 
-	public int getTotalProfitBuyFrom(HighlightedItem item)
+	public long getTotalProfitBuyFrom(HighlightedItem item)
 	{
 		return getTotalProfitBuyFrom(item.id, item.cost, item.value);
 	}
 
-	public int getRevenueBuyFrom(int quantity, HighlightedItem item)
+	public long getRevenueBuyFrom(int quantity, HighlightedItem item)
 	{
 		return getRevenueBuyFrom(quantity, item.id, item.value);
 	}
 
-	public int getRevenueBuyFrom(int quantity, int itemId, int itemValue)
+	public long getRevenueBuyFrom(int quantity, int itemId, long itemValue)
 	{
 		return getRevenueBuyFrom(quantity, itemId, itemValue, getStock(itemId));
 	}
 
-	public int getRevenueBuyFrom(int quantity, int itemId, int itemValue, int currentStock)
+	public long getRevenueBuyFrom(int quantity, int itemId, long itemValue, int currentStock)
 	{
 		if (quantity <= 0)
 		{
 			return 0;
 		}
 
-		float pricePercent = sellsAt + changePer * getStockDelta(itemId, currentStock);
-		int revenue = 0;
+		double pricePercent = sellsAt + changePer * getStockDelta(itemId, currentStock);
+		long revenue = 0;
 		for (int i = 0; i < quantity; i++, pricePercent += changePer)
 		{
 			revenue += FIXED_BUY_FROM_PRICE.containsKey(itemId)
 				? FIXED_BUY_FROM_PRICE.get(itemId)
 				: Math.max(1, applyLumbridgeEliteDiscount(
-					(int) Math.floor(Math.max(pricePercent, sellsAt - 100) * itemValue / 100)
+					(long) Math.floor(Math.max(pricePercent, sellsAt - 100) * itemValue / 100.0)
 				));
 		}
 
 		return revenue;
 	}
 
-	public int getRevenueSellTo(int quantity, HighlightedItem item)
+	public long getRevenueSellTo(int quantity, HighlightedItem item)
 	{
 		return getRevenueSellTo(quantity, item.id, item.value);
 	}
 
-	public int getRevenueSellTo(int quantity, int itemId, int itemValue)
+	public long getRevenueSellTo(int quantity, int itemId, long itemValue)
 	{
 		return getRevenueSellTo(quantity, itemId, itemValue, getStock(itemId));
 	}
 
-	public int getRevenueSellTo(int quantity, int itemId, int itemValue, int currentStock)
+	public long getRevenueSellTo(int quantity, int itemId, long itemValue, int currentStock)
 	{
 		if (quantity <= 0)
 		{
 			return 0;
 		}
 
-		float pricePercent = buysAt + changePer * getStockDelta(itemId, currentStock);
-		int revenue = 0;
+		double pricePercent = buysAt + changePer * getStockDelta(itemId, currentStock);
+		long revenue = 0;
 		for (int i = 0; i < quantity; i++, pricePercent -= changePer)
 		{
-			revenue += (int) Math.floor(Math.max(pricePercent, SELL_TO_FLOOR) * itemValue / 100);
+			revenue += (long) Math.floor(Math.max(pricePercent, SELL_TO_FLOOR) * itemValue / 100.0);
 		}
 
 		return revenue;
 	}
 
-	public int getProfitSellTo(int quantity, HighlightedItem item)
+	public long getProfitSellTo(int quantity, HighlightedItem item)
 	{
 		return getProfitSellTo(quantity, item.id, item.cost, item.value);
 	}
 
-	public int getProfitSellTo(int quantity, int itemId, int cost, int itemValue)
+	public long getProfitSellTo(int quantity, int itemId, long cost, long itemValue)
 	{
 		return quantity > 0 ? getRevenueSellTo(quantity, itemId, itemValue) - cost * quantity : 0;
 	}
 
-	public int getProfitBuyFrom(int quantity, HighlightedItem item)
+	public long getProfitBuyFrom(int quantity, HighlightedItem item)
 	{
 		return getProfitBuyFrom(quantity, item.id, item.cost, item.value);
 	}
 
-	public int getProfitBuyFrom(int quantity, int itemId, int cost, int itemValue)
+	public long getProfitBuyFrom(int quantity, int itemId, long cost, long itemValue)
 	{
 		return quantity > 0 ? cost * quantity - getRevenueBuyFrom(quantity, itemId, itemValue) : 0;
 	}
@@ -366,7 +368,7 @@ public class Shop
 		);
 	}
 
-	private Color getColor(int profit1, int profit5, int profit10, int numProfitable, int maxProfit)
+	private Color getColor(long profit1, long profit5, long profit10, int numProfitable, long maxProfit)
 	{
 		int profitThreshold = config.profitThreshold();
 		int bulkLossAllowance = config.bulkLossAllowance();
@@ -375,12 +377,12 @@ public class Shop
 		{
 			return config.unprofitableColor();
 		}
-		else if (profit10 > 10 * profitThreshold && profit10 > Math.max(profit5, profit1) &&
+		else if (profit10 > 10L * profitThreshold && profit10 > Math.max(profit5, profit1) &&
 			(numProfitable >= 10 || maxProfit - profit10 < bulkLossAllowance))
 		{
 			return config.tenProfitableColor();
 		}
-		else if (profit5 > 5 * profitThreshold && profit5 > profit1 && (numProfitable >= 5 ||
+		else if (profit5 > 5L * profitThreshold && profit5 > profit1 && (numProfitable >= 5 ||
 			maxProfit - profit5 < bulkLossAllowance))
 		{
 			return config.fiveProfitableColor();
@@ -403,7 +405,7 @@ public class Shop
 		return isTradableWith(item.id);
 	}
 
-	public Integer processTransaction(String menuOption, HighlightedItem item)
+	public Long processTransaction(String menuOption, HighlightedItem item)
 		throws UnprofitableTransactionException
 	{
 		if (!isTradableWith(item))
@@ -416,7 +418,7 @@ public class Shop
 		{
 			amount = Math.min(amount, getStock(item.id));
 			int playerCoins = inventoryMap.getOrDefault(ItemID.COINS, 0);
-			int cost = getRevenueBuyFrom(amount, item.id, item.value);
+			long cost = getRevenueBuyFrom(amount, item.id, item.value);
 			if (cost > playerCoins)
 			{
 
@@ -439,10 +441,10 @@ public class Shop
 			amount = Math.min(amount, inventoryMap.getOrDefault(item.id, 0));
 		}
 
-		int profit = item.mode == InterfaceMode.INVENTORY
+		long profit = item.mode == InterfaceMode.INVENTORY
 			? getProfitSellTo(amount, item)
 			: getProfitBuyFrom(amount, item);
-		int profitDelta = item.maxProfit - profit;
+		long profitDelta = item.maxProfit - profit;
 
 		int queued = queue.getOrDefault(item.id, 0);
 		if (queued != 0)
@@ -451,7 +453,7 @@ public class Shop
 				item);
 		}
 
-		if (profit > amount * config.profitThreshold() && (amount <= item.numProfitable ||
+		if (profit > amount * (long) config.profitThreshold() && (amount <= item.numProfitable ||
 			profitDelta <= config.bulkLossAllowance()))
 		{
 			log.debug(

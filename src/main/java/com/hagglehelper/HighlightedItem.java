@@ -10,12 +10,12 @@ import java.awt.Color;
 public class HighlightedItem
 {
 	final public int id;
-	final public int value;
-	final public int cost;
+	final public long value;
+	final public long cost;
 
 	public int numProfitable;
-	public int maxProfit;
-	public int currentPrice;
+	public long maxProfit;
+	public long currentPrice;
 	public Color color;
 	public InterfaceMode mode;
 
@@ -26,7 +26,7 @@ public class HighlightedItem
 		this.cost = item.getCost();
 	}
 
-	public HighlightedItem(int id, int value, int cost)
+	public HighlightedItem(int id, long value, long cost)
 	{
 		this.id = id;
 		this.value = value;

@@ -393,11 +393,11 @@ public class HaggleHelperPanel extends PluginPanel
 		}
 
 		// Validate cost
-		int cost;
+		long cost;
 		try
 		{
 			String raw = costField.getText().trim().replace(",", "");
-			cost = Integer.parseInt(raw);
+			cost = Long.parseLong(raw);
 			if (cost < 0)
 			{
 				throw new NumberFormatException();
@@ -604,7 +604,7 @@ public class HaggleHelperPanel extends PluginPanel
 		{
 			try
 			{
-				int newCost = Integer.parseInt(
+				long newCost = Long.parseLong(
 					costEditor.getText().replace(",", "").trim());
 
 				if (newCost < 0)

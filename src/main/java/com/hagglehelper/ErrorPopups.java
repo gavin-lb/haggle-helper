@@ -170,7 +170,7 @@ public class ErrorPopups
 		});
 	}
 
-	public void tradeMismatch(Map<Integer, Integer> delta, int expected, int observed)
+	public void tradeMismatch(Map<Integer, Integer> delta, long expected, long observed)
 	{
 		// Ali Morrisane will forcibly sell the player random junk 
 		// See: https://oldschool.runescape.wiki/w/Ali%27s_Discount_Wares.#Junk
@@ -219,7 +219,7 @@ public class ErrorPopups
 		base(report, name, githubTitle);
 	}
 
-	public void priceMismatch(HighlightedItem item, String itemName, int value, int price, String mode)
+	public void priceMismatch(HighlightedItem item, String itemName, long value, long price, String mode)
 	{
 		final String name = "Price Mismatch";
 

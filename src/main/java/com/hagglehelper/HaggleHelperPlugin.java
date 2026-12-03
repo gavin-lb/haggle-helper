@@ -275,7 +275,7 @@ public class HaggleHelperPlugin extends Plugin
 		return VERSION;
 	}
 
-	public static String formatGp(int gp)
+	public static String formatGp(long gp)
 	{
 		if (gp >= 10_000_000)
 		{
@@ -374,13 +374,13 @@ public class HaggleHelperPlugin extends Plugin
 				log.debug("New shop trade delta={}", deltaMap.toString());
 				int coinsDelta = deltaMap.remove(ItemID.COINS);
 
-				int revenue = deltaMap.entrySet().stream()
-					.mapToInt(entry ->
+				long revenue = deltaMap.entrySet().stream()
+					.mapToLong(entry ->
 					{
 						int itemId = entry.getKey();
 						int delta = entry.getValue();
 						int stock = transactionStock.getOrDefault(itemId, 0) + delta;
-						int itemValue = itemManager.getItemComposition(itemId).getPrice();
+						long itemValue = itemManager.getItemComposition(itemId).getPrice();
 
 						return delta < 0
 							? shop.getRevenueSellTo(-delta, itemId, itemValue, stock)
@@ -391,9 +391,9 @@ public class HaggleHelperPlugin extends Plugin
 				log.debug("expected revenue={}, observed revenue={}", revenue, coinsDelta);
 				if (revenue != coinsDelta)
 				{
-					int differenceSum = deltaMap.entrySet().stream()
-						.mapToInt(entry -> (int) (itemManager.getItemComposition(entry.getKey())
-							.getPrice() * entry.getValue() * shop.changePer / 100.0))
+					long differenceSum = deltaMap.entrySet().stream()
+						.mapToLong(entry -> (long) (itemManager.getItemComposition(entry.getKey())
+							.getPrice() * (long) entry.getValue() * (double) shop.changePer / 100.0))
 						.sum();
 
 					if (differenceSum == revenue - coinsDelta)
@@ -761,10 +761,10 @@ public class HaggleHelperPlugin extends Plugin
 				return;
 			}
 
-			int value = Integer.parseInt(matcher.group(3).replace(",", ""));
+			long value = Long.parseLong(matcher.group(3).replace(",", ""));
 
 			HighlightedItem item;
-			int price;
+			long price;
 			String mode;
 			switch (matcher.group(2))
 			{

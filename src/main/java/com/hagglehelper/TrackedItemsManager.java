@@ -32,7 +32,7 @@ public class TrackedItemsManager
 	@Inject
 	private Gson gson;
 
-	private final Map<Integer, Integer> costs = new HashMap<>();
+	private final Map<Integer, Long> costs = new HashMap<>();
 	private final Map<Integer, String> names = new LinkedHashMap<>();
 
 	private final LoadingCache<Integer, Integer> unnotedIds = CacheBuilder.newBuilder()
@@ -58,13 +58,13 @@ public class TrackedItemsManager
 		reloadFromConfig();
 	}
 
-	public int getCost(int itemId)
+	public long getCost(int itemId)
 	{
 		itemId = getUnnotedId(itemId);
 		return costs.get(itemId);
 	}
 
-	public void setCost(int itemId, String itemName, int cost)
+	public void setCost(int itemId, String itemName, long cost)
 	{
 		itemId = getUnnotedId(itemId);
 		costs.put(itemId, cost);
@@ -166,7 +166,7 @@ public class TrackedItemsManager
 		try
 		{
 			Map<Integer, StoredEntry> stored = new LinkedHashMap<>();
-			for (Map.Entry<Integer, Integer> e : costs.entrySet())
+			for (Map.Entry<Integer, Long> e : costs.entrySet())
 			{
 				stored.put(
 					e.getKey(),
@@ -185,9 +185,9 @@ public class TrackedItemsManager
 	private static class StoredEntry
 	{
 		final String name;
-		final int cost;
+		final long cost;
 
-		StoredEntry(String name, int cost)
+		StoredEntry(String name, long cost)
 		{
 			this.name = name;
 			this.cost = cost;

@@ -7,10 +7,10 @@ public class TrackedItem
 {
 	private final int itemId;
 	private final String name;
-	private final int cost;
-	private final int value;
+	private final long cost;
+	private final long value;
 
-	public TrackedItem(int itemId, String name, int cost, int value)
+	public TrackedItem(int itemId, String name, long cost, long value)
 	{
 		this.itemId = itemId;
 		this.name = name;

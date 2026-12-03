@@ -196,7 +196,7 @@ public class HaggleHelperOverlay extends Overlay
 		}
 	}
 
-	private String formatGp(int gp)
+	private String formatGp(long gp)
 	{
 		return gp >= 1_000 ? String.format("%.1fK", gp / 1000.0) : String.valueOf(gp);
 	}
@@ -261,8 +261,8 @@ public class HaggleHelperOverlay extends Overlay
 
 		final int stockAmount;
 		final int amount;
-		final int profit;
-		final int revenue;
+		final long profit;
+		final long revenue;
 		if (item.mode == InterfaceMode.INVENTORY)
 		{
 			stockAmount = widget.getItemQuantity();
@@ -281,7 +281,7 @@ public class HaggleHelperOverlay extends Overlay
 		final int profitThreshold = config.profitThreshold();
 		final int bulkLossAllowance = config.bulkLossAllowance();
 
-		final int loss = profit > profitThreshold && transactionAmount > item.numProfitable
+		final long loss = profit > profitThreshold && transactionAmount > item.numProfitable
 			? item.maxProfit - profit
 			: 0;
 
@@ -289,7 +289,7 @@ public class HaggleHelperOverlay extends Overlay
 			? String.format("%s <col=ff0000>(%d)</col>", menuOption, amount)
 			: menuOption;
 
-		final String profitColor = profit <= transactionAmount * profitThreshold
+		final String profitColor = profit <= transactionAmount * (long) profitThreshold
 			? "ff0000"
 			: "ffff00";
 

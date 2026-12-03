@@ -21,7 +21,7 @@ public class HaggleHelperOverlayPanel extends OverlayPanel
 	private HaggleHelperConfig config;
 
 	private Instant sessionStart;
-	private int profit = 0;
+	private long profit = 0;
 
 	@Inject
 	private HaggleHelperOverlayPanel()
@@ -38,7 +38,7 @@ public class HaggleHelperOverlayPanel extends OverlayPanel
 		);
 	}
 
-	public void addProfit(Integer value)
+	public void addProfit(Long value)
 	{
 		if (value == null)
 		{
@@ -52,7 +52,7 @@ public class HaggleHelperOverlayPanel extends OverlayPanel
 		}
 	}
 
-	public int getProfitPerHour()
+	public long getProfitPerHour()
 	{
 		if (sessionStart == null)
 		{
@@ -66,7 +66,7 @@ public class HaggleHelperOverlayPanel extends OverlayPanel
 			return 0;
 		}
 
-		return (int) ((long) profit * 3600 / elapsedSeconds);
+		return profit * 3600 / elapsedSeconds;
 	}
 
 	public void resetProfit()
@@ -108,7 +108,7 @@ public class HaggleHelperOverlayPanel extends OverlayPanel
 				.build()
 		);
 
-		final int profitPerHour = getProfitPerHour();
+		final long profitPerHour = getProfitPerHour();
 		panelComponent.getChildren().add(
 			LineComponent.builder()
 				.left("Profit/hr")
