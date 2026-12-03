@@ -245,7 +245,7 @@ public class HaggleHelperPlugin extends Plugin
 		}
 	);
 
-	private Map<Integer, Integer> transactionStock;
+	private Map<Integer, Integer> transactionStock = new HashMap<>();
 
 	public Map<Integer, Integer> inventoryMap = null;
 
@@ -374,37 +374,122 @@ public class HaggleHelperPlugin extends Plugin
 				log.debug("New shop trade delta={}", deltaMap.toString());
 				int coinsDelta = deltaMap.remove(ItemID.COINS);
 
+				Map<Integer, Integer> tradeStock = deltaMap.entrySet().stream()
+					.collect(Collectors.toMap(
+						entry -> entry.getKey(),
+						entry -> shop.queue.containsKey(entry.getKey())
+							? transactionStock.getOrDefault(entry.getKey(), 0)
+							: shop.currentStocks.getOrDefault(entry.getKey(), 0) +
+								entry.getValue()
+					));
+
 				long revenue = deltaMap.entrySet().stream()
 					.mapToLong(entry ->
 					{
 						int itemId = entry.getKey();
 						int delta = entry.getValue();
-						int stock = transactionStock.getOrDefault(itemId, 0) + delta;
+						int stock = tradeStock.get(itemId);
 						long itemValue = itemManager.getItemComposition(itemId).getPrice();
 
-						return delta < 0
-							? shop.getRevenueSellTo(-delta, itemId, itemValue, stock)
-							: -shop.getRevenueBuyFrom(delta, itemId, itemValue, stock);
+						return shop.getRevenueForInventoryDelta(delta, itemId, itemValue, stock);
 					})
 					.sum();
 
 				log.debug("expected revenue={}, observed revenue={}", revenue, coinsDelta);
 				if (revenue != coinsDelta)
 				{
-					long differenceSum = deltaMap.entrySet().stream()
-						.mapToLong(entry -> (long) (itemManager.getItemComposition(entry.getKey())
-							.getPrice() * (long) entry.getValue() * (double) shop.changePer / 100.0))
+					long revenueDifference = revenue - coinsDelta;
+					boolean queuedStockChanged = deltaMap.keySet().stream()
+						.anyMatch(itemId -> shop.queue.containsKey(itemId) &&
+							transactionStock.containsKey(itemId) &&
+							transactionStock.get(itemId) != shop.currentStocks.getOrDefault(itemId,
+								0) +
+								deltaMap.get(itemId));
+					long liveStockRevenue = queuedStockChanged
+						? deltaMap.entrySet().stream()
+							.mapToLong(entry -> shop.getRevenueForInventoryDelta(
+								entry.getValue(),
+								entry.getKey(),
+								itemManager.getItemComposition(entry.getKey()).getPrice(),
+								shop.currentStocks.getOrDefault(entry.getKey(), 0) +
+									entry.getValue()
+							))
+							.sum()
+						: revenue;
+					long stockIncreaseDifference = deltaMap.entrySet().stream()
+						.mapToLong(entry ->
+						{
+							int itemId = entry.getKey();
+							return shop.getRevenueDifferenceForStockChange(
+								entry.getValue(),
+								itemId,
+								itemManager.getItemComposition(itemId).getPrice(),
+								tradeStock.get(itemId),
+								1
+							);
+						})
 						.sum();
+					long stockDecreaseDifference = deltaMap.entrySet().stream()
+						.mapToLong(entry ->
+						{
+							int itemId = entry.getKey();
+							return shop.getRevenueDifferenceForStockChange(
+								entry.getValue(),
+								itemId,
+								itemManager.getItemComposition(itemId).getPrice(),
+								tradeStock.get(itemId),
+								-1
+							);
+						})
+						.sum();
+					boolean individualStockChange = deltaMap.entrySet().stream()
+						.anyMatch(entry ->
+						{
+							int itemId = entry.getKey();
+							long itemValue = itemManager.getItemComposition(itemId).getPrice();
+							int stock = tradeStock.get(itemId);
+							int lowerStock = stock - 1;
+							int upperStock = stock + 1;
 
-					if (differenceSum == revenue - coinsDelta)
+							if (shop.queue.containsKey(itemId) &&
+								transactionStock.containsKey(itemId))
+							{
+								int liveStock = shop.currentStocks.getOrDefault(itemId, 0) +
+									entry.getValue();
+								lowerStock = Math.min(stock, liveStock) - 1;
+								upperStock = Math.max(stock, liveStock) + 1;
+							}
+
+							for (int candidateStock = lowerStock; candidateStock <= upperStock; candidateStock++)
+							{
+								if (shop.getRevenueDifferenceForStockChange(
+									entry.getValue(),
+									itemId,
+									itemValue,
+									stock,
+									candidateStock - stock
+								) == revenueDifference)
+								{
+									return true;
+								}
+							}
+
+							return false;
+						});
+
+					if (individualStockChange ||
+						stockIncreaseDifference == revenueDifference ||
+						stockDecreaseDifference == revenueDifference ||
+						liveStockRevenue == coinsDelta)
 					{
 						log.debug(
-							"Stock refresh during trade check, delta={}, revenue={} coins={} differenceSum={}",
-							deltaMap, revenue, coinsDelta, differenceSum);
+							"Stock refresh during trade check, delta={}, revenue={} liveStockRevenue={} coins={} revenueDifference={}",
+							deltaMap, revenue, liveStockRevenue, coinsDelta, revenueDifference);
 					}
 					else
 					{
-						errorPopups.tradeMismatch(deltaMap, revenue, coinsDelta);
+						errorPopups.tradeMismatch(
+							deltaMap, transactionStock, tradeStock, revenue, coinsDelta);
 						log.error(
 							"Trade mismatch! delta={}, expected revenue={}, observed revenue={}",
 							deltaMap, revenue, coinsDelta
@@ -584,7 +669,7 @@ public class HaggleHelperPlugin extends Plugin
 			return;
 		}
 
-		transactionStock.put(item.id, shop.currentStocks.getOrDefault(item.id, 0));
+		transactionStock.put(item.id, shop.getStock(item.id));
 
 		if (item.mode != config.interfaceMode() && config.interfaceMode() != InterfaceMode.BOTH)
 		{

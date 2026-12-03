@@ -285,7 +285,7 @@ public class Shop
 			return 0;
 		}
 
-		double pricePercent = sellsAt + changePer * getStockDelta(itemId, currentStock);
+		double pricePercent = sellsAt + (double) changePer * getStockDelta(itemId, currentStock);
 		long revenue = 0;
 		for (int i = 0; i < quantity; i++, pricePercent += changePer)
 		{
@@ -316,7 +316,7 @@ public class Shop
 			return 0;
 		}
 
-		double pricePercent = buysAt + changePer * getStockDelta(itemId, currentStock);
+		double pricePercent = buysAt + (double) changePer * getStockDelta(itemId, currentStock);
 		long revenue = 0;
 		for (int i = 0; i < quantity; i++, pricePercent -= changePer)
 		{
@@ -324,6 +324,29 @@ public class Shop
 		}
 
 		return revenue;
+	}
+
+	public long getRevenueForInventoryDelta(int inventoryDelta, int itemId, long itemValue,
+		int currentStock)
+	{
+		return inventoryDelta < 0
+			? getRevenueSellTo(-inventoryDelta, itemId, itemValue, currentStock)
+			: -getRevenueBuyFrom(inventoryDelta, itemId, itemValue, currentStock);
+	}
+
+	public long getRevenueFromPostTransactionStock(int inventoryDelta, int itemId, long itemValue,
+		int postTransactionStock)
+	{
+		return getRevenueForInventoryDelta(
+			inventoryDelta, itemId, itemValue, postTransactionStock + inventoryDelta);
+	}
+
+	public long getRevenueDifferenceForStockChange(int inventoryDelta, int itemId,
+		long itemValue, int currentStock, int stockChange)
+	{
+		return getRevenueForInventoryDelta(inventoryDelta, itemId, itemValue, currentStock)
+			- getRevenueForInventoryDelta(inventoryDelta, itemId, itemValue,
+				currentStock + stockChange);
 	}
 
 	public long getProfitSellTo(int quantity, HighlightedItem item)

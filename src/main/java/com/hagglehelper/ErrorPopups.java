@@ -170,7 +170,8 @@ public class ErrorPopups
 		});
 	}
 
-	public void tradeMismatch(Map<Integer, Integer> delta, long expected, long observed)
+	public void tradeMismatch(Map<Integer, Integer> delta, Map<Integer, Integer> transactionStock,
+		Map<Integer, Integer> tradeStock, long expected, long observed)
 	{
 		// Ali Morrisane will forcibly sell the player random junk 
 		// See: https://oldschool.runescape.wiki/w/Ali%27s_Discount_Wares.#Junk
@@ -190,6 +191,9 @@ public class ErrorPopups
 				" - **Shop name:** %s%n" +
 				" - **Shop ID:** %s%n" +
 				" - **Shop data:** %s%n" +
+				" - **Transaction stock snapshot:** %s%n" +
+				" - **Stock used for calculation:** %s%n" +
+				" - **Item values:** %s%n" +
 				" - **Inventory delta:** %s%n" +
 				" - **Expected revenue:** %d%n" +
 				" - **Observed revenue:** %d%n",
@@ -197,6 +201,18 @@ public class ErrorPopups
 			plugin.shop.name,
 			plugin.shop.containerId,
 			plugin.shop,
+			delta.keySet().stream().collect(Collectors.toMap(
+				itemId -> itemId,
+				itemId -> transactionStock.getOrDefault(itemId, 0)
+			)),
+			delta.keySet().stream().collect(Collectors.toMap(
+				itemId -> itemId,
+				tradeStock::get
+			)),
+			delta.keySet().stream().collect(Collectors.toMap(
+				itemId -> itemId,
+				itemId -> itemManager.getItemComposition(itemId).getPrice()
+			)),
 			delta.keySet().stream().collect(Collectors.toMap(
 				itemId -> String.format(
 					"\"%s\"",
