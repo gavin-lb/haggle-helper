@@ -36,16 +36,6 @@
     "isGeneral" : true,
     "sellsAt" : 130
   },
-  "Aemad's Adventuring Supplies.Demonic Pacts League" : {
-    "buysAt" : 40,
-    "changePer" : 2.0,
-    "defaultStocks" : {
-      "22118" : 1,
-      "5001" : 100
-    },
-    "isGeneral" : true,
-    "sellsAt" : 130
-  },
   "Agelus' Farm Shop" : {
     "buysAt" : 70,
     "changePer" : 1.0,
@@ -126,6 +116,32 @@
     "isGeneral" : true,
     "sellsAt" : 130
   },
+  "Aldarin General Store" : {
+    "buysAt" : 40,
+    "changePer" : 3.0,
+    "defaultStocks" : {
+      "11877" : 5,
+      "1733" : 5,
+      "1734" : 30,
+      "1755" : 5,
+      "1887" : 15,
+      "1923" : 15,
+      "1925" : 15,
+      "1931" : 15,
+      "1935" : 15,
+      "20742" : 5,
+      "22660" : 5,
+      "229" : 15,
+      "233" : 5,
+      "2347" : 5,
+      "590" : 5,
+      "946" : 5,
+      "952" : 5,
+      "954" : 10
+    },
+    "isGeneral" : true,
+    "sellsAt" : 130
+  },
   "Aleck's Hunter Emporium." : {
     "buysAt" : 70,
     "changePer" : 2.0,
@@ -141,6 +157,7 @@
       "12740" : 3,
       "12742" : 3,
       "12744" : 3,
+      "34631" : 25,
       "596" : 20
     },
     "isGeneral" : false,
@@ -412,17 +429,6 @@
       "888" : 800,
       "890" : 600,
       "892" : 200
-    },
-    "isGeneral" : false,
-    "sellsAt" : 100
-  },
-  "Arcuani's Archery SuppliesDemonic Pacts League" : {
-    "buysAt" : 55,
-    "changePer" : 1.0,
-    "defaultStocks" : {
-      "863" : 1000,
-      "864" : 2000,
-      "865" : 800
     },
     "isGeneral" : false,
     "sellsAt" : 100
@@ -936,6 +942,26 @@
     },
     "isGeneral" : false,
     "sellsAt" : 100
+  },
+  "Bea's Hunting Gear" : {
+    "buysAt" : 40,
+    "changePer" : 2.0,
+    "defaultStocks" : {
+      "10006" : 50,
+      "10008" : 25,
+      "10012" : 100,
+      "10025" : 30,
+      "10029" : 5,
+      "10031" : 10,
+      "10150" : 50,
+      "12740" : 3,
+      "12742" : 3,
+      "12744" : 3,
+      "34631" : 25,
+      "596" : 20
+    },
+    "isGeneral" : false,
+    "sellsAt" : 130
   },
   "Bedabin Village Bartering" : {
     "buysAt" : 80,
@@ -2217,6 +2243,15 @@
     "isGeneral" : false,
     "sellsAt" : 110
   },
+  "Death (shop)" : {
+    "buysAt" : 100,
+    "changePer" : 0.0,
+    "defaultStocks" : {
+      "22517" : 9500
+    },
+    "isGeneral" : false,
+    "sellsAt" : 100
+  },
   "Deepfin Point Ore Exchange" : {
     "buysAt" : 70,
     "changePer" : 2.0,
@@ -2267,6 +2302,9 @@
       "2522" : 5,
       "2524" : 5,
       "2526" : 5,
+      "34766" : 30,
+      "34769" : 30,
+      "34772" : 30,
       "4613" : 250,
       "981" : 7
     },
@@ -2610,6 +2648,7 @@
       "12740" : 3,
       "12742" : 3,
       "12744" : 3,
+      "34631" : 25,
       "596" : 20
     },
     "isGeneral" : false,
@@ -3057,17 +3096,6 @@
     "isGeneral" : true,
     "sellsAt" : 130
   },
-  "Fortis General StoreDemonic Pacts League" : {
-    "buysAt" : 40,
-    "changePer" : 3.0,
-    "defaultStocks" : {
-      "10006" : 5,
-      "10008" : 5,
-      "233" : 10
-    },
-    "isGeneral" : true,
-    "sellsAt" : 130
-  },
   "Fortis Silk Stall" : {
     "buysAt" : 50,
     "changePer" : 0.0,
@@ -3288,7 +3316,7 @@
     "buysAt" : 100,
     "changePer" : 0.0,
     "defaultStocks" : {
-      "33537" : 20
+      "33537" : 50
     },
     "isGeneral" : false,
     "sellsAt" : 100
@@ -3839,6 +3867,7 @@
       "12740" : 3,
       "12742" : 3,
       "12744" : 3,
+      "34631" : 25,
       "596" : 20
     },
     "isGeneral" : false,
@@ -4641,19 +4670,18 @@
     "buysAt" : 40,
     "changePer" : 3.0,
     "defaultStocks" : {
-      "1735" : 2,
-      "1755" : 2,
+      "1265" : 5,
+      "1351" : 5,
+      "1735" : 5,
+      "1755" : 5,
       "1887" : 2,
       "1923" : 2,
       "1925" : 3,
       "1931" : 5,
       "1935" : 2,
-      "20742" : 5,
-      "22660" : 15,
       "2347" : 5,
       "550" : 5,
-      "590" : 2,
-      "9003" : 5,
+      "590" : 5,
       "946" : 5,
       "952" : 5
     },
@@ -4966,14 +4994,14 @@
     "isGeneral" : false,
     "sellsAt" : 107
   },
-  "Mysterious Stranger" : {
-    "buysAt" : 10,
+  "Mysterious Stranger (shop)" : {
+    "buysAt" : 100,
     "changePer" : 0.0,
     "defaultStocks" : {
       "22517" : 9500
     },
     "isGeneral" : false,
-    "sellsAt" : 75
+    "sellsAt" : 100
   },
   "Mythical Cape Store" : {
     "buysAt" : 100,
@@ -5056,6 +5084,7 @@
       "12740" : 3,
       "12742" : 3,
       "12744" : 3,
+      "34631" : 25,
       "596" : 20
     },
     "isGeneral" : false,
@@ -5276,17 +5305,6 @@
       "946" : 5,
       "952" : 5,
       "954" : 10
-    },
-    "isGeneral" : true,
-    "sellsAt" : 130
-  },
-  "Outer Fortis General StoreDemonic Pacts League" : {
-    "buysAt" : 40,
-    "changePer" : 3.0,
-    "defaultStocks" : {
-      "10006" : 5,
-      "10008" : 5,
-      "233" : 10
     },
     "isGeneral" : true,
     "sellsAt" : 130
@@ -6862,6 +6880,8 @@
       "1059" : 10,
       "1061" : 10,
       "1129" : 12,
+      "1733" : 3,
+      "1734" : 100,
       "1757" : 1,
       "426" : 3,
       "428" : 3,
